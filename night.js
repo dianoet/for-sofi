@@ -136,14 +136,48 @@ const notes={
   lines:['Всо, я первый :3',
   'Мы с тобой в прошлый раз так и не выяснили, кто кому первым в любви признался. В этом году у меня целых два часа форы))'],next:'Назад'}
 };
+let openLetterIndex=-1;
+const letterText=$('letterText');
+function letterEdge(){
+ letterText.classList.toggle('more',letterText.scrollHeight-letterText.clientHeight-letterText.scrollTop>3);
+}
+letterText.addEventListener('scroll',letterEdge,{passive:true});
+if(window.ResizeObserver){
+ const observer=new ResizeObserver(letterEdge);
+ observer.observe(letterText);observer.observe($('message'));
+}
+let letterSwipe=null;
+letter.addEventListener('touchstart',e=>{
+ letterSwipe=null;
+ if(openLetterIndex<0||e.touches.length!==1||window.visualViewport?.scale>1.02)return;
+ const p=e.touches[0];
+ letterSwipe={x:p.clientX,y:p.clientY,index:openLetterIndex};
+},{passive:true});
+letter.addEventListener('touchcancel',()=>{letterSwipe=null},{passive:true});
+letter.addEventListener('touchend',e=>{
+ const from=letterSwipe;
+ letterSwipe=null;
+ if(!from||!letter.open||e.touches.length||from.index!==openLetterIndex)return;
+ const p=e.changedTouches[0],dx=from.x-p.clientX,dy=from.y-p.clientY;
+ if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.55)return;
+ if(e.cancelable)e.preventDefault();
+ openEnvelope(from.index+Math.sign(dx));
+},{passive:false});
 function note(content){
+  openLetterIndex=content.index??-1;
+  $('previousLetter').hidden=openLetterIndex<0;
+  $('nextLetter').hidden=openLetterIndex<0;
+  $('previousLetter').disabled=openLetterIndex<=0;
+  $('nextLetter').disabled=openLetterIndex>=keepsakes.length-1;
+  $('page-title').setAttribute('aria-live','polite');
   shut();stopHints();
   $('place').textContent=content.place;
   $('page-title').textContent=content.heading;
   paras($('message'),content.lines);
   $('sign').textContent=content.signature||'';
   $('next').textContent=content.next;
-  letter.showModal();focus($('page'));letter.scrollTop=0;
+  if(!letter.open)letter.showModal();
+  focus(letterText);letter.scrollTop=letterText.scrollTop=0;letterEdge();
 }
 $('next').onclick=$('close').onclick=()=>letter.close();
 letter.addEventListener('click',e=>{
@@ -331,23 +365,6 @@ $('forward').onclick=()=>{
  if(scrollDown){const el=$('spread');el.scrollBy({top:Math.max(el.clientHeight-52,75),behavior:still?'instant':'smooth'});}
  else page(current+1);
 };
-function onSwipe(el,move){
- let start=null;
- el.addEventListener('touchstart',e=>{
-   const touch=e.touches[0];
-   start=e.touches.length===1?[touch.clientX,touch.clientY]:null;
- },{passive:true});
- el.addEventListener('touchcancel',()=>{start=null},{passive:true});
- el.addEventListener('touchend',e=>{
-   if(!start||e.touches.length)return;
-   const dx=e.changedTouches[0].clientX-start[0],dy=e.changedTouches[0].clientY-start[1];
-   start=null;
-   if(Math.abs(dx)<48||Math.abs(dx)<1.7*Math.abs(dy))return;
-   if(e.cancelable)e.preventDefault();
-   move(dx<0?1:-1);
- },{passive:false});
-}
-onSwipe($('spread'),step=>page(current+step));
 const points=[[70.8,21],[65.4,30.1],[76.6,30.2],[60.6,41],[70.6,40],[80.9,41.2],[57.2,52],[66.9,51.4],[76.4,52.5],[85.8,52.4],[62.1,63.8],[72.6,63.7]];
 const ornaments=[],seen=recalled('tree',months.map((m,i)=>i));
 let month=-1;
@@ -357,10 +374,6 @@ points.forEach(([x,y],i)=>{
  b.title=months[i][0];
  $('branches').append(b);ornaments.push(b);
 });
-function adjacentMonth(step){
- if(month<0)return step>0?0:months.length-1;
- return (month+step+months.length)%months.length;
-}
 function showMonth(i){
  month=i;
  if(i>=0&&!seen.has(i)){seen.add(i);remember('tree',seen)}
@@ -369,30 +382,39 @@ function showMonth(i){
  // The label describes this ornament, even after all twelve have been opened.
  $('score').textContent=selected?selected[0]+' · '+(i+1)+' из '+months.length:'2027 · 12 пожеланий';
  $('monthTitle').textContent=selected?selected[1]:'Софи, выбирай)';
- $('blessing').textContent=selected?selected[2]:'На каждом шарике по пожеланию. Нажми на любой или листай пальцем. А когда зажгутся все двенадцать, нажми на звезду. Там я тебе кое-что оставил ~';
+ $('blessing').textContent=selected?selected[2]:'На каждом шарике по пожеланию. Можешь листать по порядку или выбрать любой. Когда зажгутся все двенадцать, нажми на звезду ~';
  ornaments.forEach((b,j)=>{
   b.classList.toggle('lit',seen.has(j));
   b.setAttribute('aria-pressed',String(j===i));
   label(b,months[j][0]+(seen.has(j)?', открыто':''));
  });
- const prev=months[adjacentMonth(-1)][0],next=months[adjacentMonth(1)][0];
- label($('earlier'),'Назад, '+prev.toLowerCase());
- $('earlier').title=prev;
- $('nextMonth').textContent=next;
+ const last=i===months.length-1;
+ const previous=months[i-1]?.[0]||'К началу ёлки';
+ $('earlier').hidden=i<0;
+ label($('earlier'),i>0?'Назад, '+previous.toLowerCase():previous);
+ $('earlier').title=previous;
+ $('nextMonth').textContent=last?'К окну':months[i+1][0];
+ $('skipMonths').hidden=last;
+ $('scrollCue').hidden=!last;
  $('treeNote').hidden=!complete;
  $('topstar').classList.toggle('bright',complete);
  $('topstar').title=complete?'Записка на верхушке':'Звезда на верхушке';
  label($('topstar'),$('topstar').title);
- replay($('monthText'));$('wishes').scrollTop=0;
+ replay($('monthText'));$('monthRead').scrollTop=0;
 }
-function turnMonth(step){showMonth(adjacentMonth(step))}
+function turnMonth(step){
+ const next=month+step;
+ if(next===months.length)return go('date');
+ if(next< -1)return backChapter();
+ showMonth(next);
+ if(next===-1)focus($('monthTitle'));
+}
 $('earlier').onclick=()=>turnMonth(-1);
 $('further').onclick=()=>turnMonth(1);
 $('topstar').onclick=$('treeNote').onclick=()=>{
  if(seen.size===months.length)note({...bonus,signature});
  else notice('Открой остальные шарики, и звезда зажжётся. Открыто '+seen.size+' из '+months.length+'.');
 };
-onSwipe($('tree'),turnMonth);
 showMonth(-1);
 
 const gifts=[
@@ -401,6 +423,7 @@ const gifts=[
  ['Только тсс...','Шарфику пока не говори, что я тебе тут ещё одного подселил. Хотя... Я этому специально шарфик подобрал, чтобы они поладили :3','Крепко-крепко обнимаю ~']
 ];
 let gift=-1,postcardURL;
+const firstGreeting=[$('giftTitle').textContent,$('giftText').textContent];
 for(const el of all('[data-gift]')){
  el.setAttribute('aria-pressed','false');
  el.onclick=()=>{
@@ -408,13 +431,13 @@ for(const el of all('[data-gift]')){
   for(const b of all('[data-gift]'))b.setAttribute('aria-pressed',String(Number(b.dataset.gift)===gift));
   $('giftTitle').textContent=gifts[gift][0];
   $('giftText').textContent=gifts[gift][1];
-  replay($('greeting'));$('invitation').scrollTop=0;
+  replay($('greeting'));$('windowRead').scrollTop=0;
  };
 }
 // The keepsake is rendered entirely on this phone.
 $('save').onclick=async()=>{
  const c=document.createElement('canvas'),img=new Image(),b=$('save');
- b.disabled=true;b.textContent='Секунду...';
+ b.disabled=true;$('saveLabel').textContent='Секунду…';
  const line=gift<0?'Я очень тебя люблю, милая ~':gifts[gift][2];
  try{
   img.src='assets/globe-tall.webp';
@@ -444,12 +467,17 @@ $('save').onclick=async()=>{
   $('keepsake').src=$('download').href=postcardURL;
   viewPhoto(true);
  }catch{notice('Открытка пока не загрузилась. Попробуй ещё раз.')}
- finally{b.textContent='Сохранить открытку';b.disabled=false}
+ finally{$('saveLabel').textContent='Сохранить';b.disabled=false}
 };
-keepsakes.forEach(([when,heading,...lines],index)=>{
- const b=btn('',()=>{
-  note({place:'Письмо '+(index+1)+' из '+keepsakes.length,heading,lines,signature,next:'К письмам'});
- });
+function openEnvelope(index){
+ if(!keepsakes[index])return;
+ const [,heading,...lines]=keepsakes[index];
+ note({place:'Письмо '+(index+1)+' из '+keepsakes.length,heading,lines,index,signature,next:'К письмам'});
+}
+$('previousLetter').onclick=()=>openEnvelope(openLetterIndex-1);
+$('nextLetter').onclick=()=>openEnvelope(openLetterIndex+1);
+keepsakes.forEach(([when],index)=>{
+ const b=btn('',()=>openEnvelope(index));
  b.setAttribute('aria-haspopup','dialog');
  const envelope=document.createElement('span');envelope.className='env';envelope.setAttribute('aria-hidden','true');
  const seal=document.createElement('i');seal.textContent='♡';envelope.append(seal);
@@ -458,43 +486,154 @@ keepsakes.forEach(([when,heading,...lines],index)=>{
  b.style.setProperty('--delay',index*.07+'s');
  $('envelopes').append(b);
 });
-function go(dest){
+const chapterNames={tree:'К письму',date:'К ёлке',wish:'К окну',letters:'К салюту'};
+function go(dest,back=false){
  shut();stopHints();clearSky();finishAfter=0;
  $('notice').classList.remove('on');$('sparkHint').hidden=true;
+ if(dest==='home'&&stage.dataset.mode==='letters'){
+  showMonth(-1);gift=-1;
+  [$('giftTitle').textContent,$('giftText').textContent]=firstGreeting;
+  for(const b of all('[data-gift]'))b.setAttribute('aria-pressed','false');
+ }
  stage.dataset.mode=dest;
  const home=dest==='home';
+ const backLabel=chapterNames[dest];
+ $('chapterBack').hidden=!backLabel;
+ $('backLabel').textContent=backLabel||'';
+ document.querySelector('.brand').hidden=!!backLabel;
  welcome.hidden=secrets.hidden=$('routebar').hidden=!home;
  for(const item of all('.scene,#wish'))item.hidden=item.id!==dest;
  for(const b of all('#chapters [data-go]')){
    if(b.dataset.go===dest)b.setAttribute('aria-current','page');
    else b.removeAttribute('aria-current');
  }
- if(dest==='book')page(0);
+ if(dest==='book')page(back?spreads.length-1:0);
+ if(dest==='tree')$('monthRead').scrollTop=0;
+ if(dest==='date')$('windowRead').scrollTop=0;
  if(dest==='wish'){
-  document.querySelector('.wishPanel').hidden=false;$('end').hidden=true;
-  focus($('launch'));
+  $('wish').scrollTop=0;
+  document.querySelector('.wishPanel').hidden=back;
+  $('end').hidden=true;
+  if(back)finishShow();
+  else focus($('launch'));
  }
  if(home)focus($('open'));
  else if(dest!=='book'&&dest!=='wish'){
    $(dest).scrollTop=0;
-   focus($(dest).querySelector('h2:not([hidden] h2)'));
+   focus($(dest).querySelector('h2'));
  }
  if(still)paint(0);else beginFrame();
 }
 for(const el of all('[data-go]'))el.onclick=()=>go(el.dataset.go);
 menu.querySelector('[data-go="home"]').setAttribute('aria-current','page');
+function backChapter(){
+ const previous={tree:'book',date:'tree',wish:'date',letters:'wish'}[stage.dataset.mode];
+ if(previous)go(previous,true);
+}
+$('chapterBack').onclick=backChapter;
+function stepCard(step){
+ const mode=stage.dataset.mode;
+ if(mode==='book')return page(current+step);
+ if(mode==='tree')return turnMonth(step);
+ if(step<0)return backChapter();
+ if(mode==='home')go('book');
+ else if(mode==='date')go('wish');
+ else if(mode==='wish'){
+  if(!$('end').hidden)go('letters');
+  else if(!document.querySelector('.wishPanel').hidden)launch();
+ }
+}
+
+// Native scrolling owns the text. Only a new gesture that starts at its
+// boundary can turn the page. Artwork scrolls the same text as the card.
+const panes={book:$('spread'),tree:$('monthRead'),date:$('windowRead'),wish:$('wish'),letters:$('letters')};
+function canNavigate(e){
+ return menu.hidden&&player.hidden&&!letter.open&&!gallery.open&&
+   !e.target.closest?.('header,dialog,input,select,textarea,a')&&
+   !(window.visualViewport?.scale>1.02)&&
+   !(stage.dataset.mode==='wish'&&document.querySelector('.wishPanel').hidden&&$('end').hidden);
+}
+function atEdge(pane,step){
+ if(!pane)return true;
+ return step>0?pane.scrollHeight-pane.scrollTop-pane.clientHeight<=3:pane.scrollTop<=3;
+}
+function pageKey(){
+ const mode=stage.dataset.mode;
+ return mode+':'+(mode==='tree'?month:mode==='book'?current:mode==='wish'?$('end').hidden:'');
+}
+let touch=null;
+stage.addEventListener('touchstart',e=>{
+ touch=null;
+ if(e.touches.length!==1||!canNavigate(e))return;
+ const p=e.touches[0],pane=panes[stage.dataset.mode];
+ touch={x:p.clientX,y:p.clientY,key:pageKey(),pane,
+  forward:atEdge(pane,1),back:atEdge(pane,-1)};
+},{passive:true});
+stage.addEventListener('touchcancel',()=>{touch=null},{passive:true});
+stage.addEventListener('touchend',e=>{
+ const start=touch;
+ touch=null;
+ if(!start||e.touches.length||!canNavigate(e)||start.key!==pageKey())return;
+ const p=e.changedTouches[0],dx=start.x-p.clientX,dy=start.y-p.clientY;
+ const vertical=Math.abs(dy)>Math.abs(dx)*1.35;
+ if(vertical?Math.abs(dy)<54:Math.abs(dx)<48||Math.abs(dx)<1.5*Math.abs(dy))return;
+ const step=Math.sign(vertical?dy:dx);
+ if(vertical&&!(step>0?start.forward:start.back)){
+  if(start.pane&&!start.pane.contains(e.target)){
+   start.pane.scrollBy({top:step*Math.max(Math.abs(dy),start.pane.clientHeight*.75),behavior:still?'instant':'smooth'});
+  }
+  return;
+ }
+ if(e.cancelable)e.preventDefault();
+ stepCard(step);
+},{passive:false});
+
+// Wheel events from a trackpad often continue for a while after release.
+// Keep each burst on the page where it started, including its momentum.
+let wheel={time:-Infinity};
+stage.addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||!canNavigate(e))return;
+ const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.4;
+ const delta=(horizontal?e.deltaX:e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?window.innerHeight:1);
+ if(!delta)return;
+ const step=Math.sign(delta),now=performance.now(),pane=panes[stage.dataset.mode];
+ if(now-wheel.time>185||wheel.step!==step){
+  wheel={step,total:0,turned:false,reading:!horizontal&&!atEdge(pane,step)};
+ }
+ wheel.time=now;
+ if(wheel.reading){
+  if(pane&&!pane.contains(e.target)){if(e.cancelable)e.preventDefault();pane.scrollTop+=delta}
+  return;
+ }
+ if(e.cancelable)e.preventDefault();
+ if(wheel.turned)return;
+ wheel.total+=Math.abs(delta);
+ if(wheel.total>=45){wheel.turned=true;stepCard(step)}
+},{passive:false});
 window.addEventListener('keydown',e=>{
- if(letter.open||gallery.open||e.isComposing)return;
+ if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||gallery.open)return;
+ if(letter.open){
+  if(openLetterIndex>=0&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();openEnvelope(openLetterIndex+(e.key==='ArrowLeft'?-1:1));
+  }
+  return;
+ }
  if(e.key==='Escape'){
   if(!menu.hidden||!player.hidden){focus(menu.hidden?sound:$('menu'));shut()}
   else if(stage.dataset.mode!=='home')go('home');
- }else if(stage.dataset.mode==='book'&&menu.hidden&&player.hidden&&e.target.tagName!=='INPUT'){
-  if(e.key==='ArrowRight')page(current+1);
-  if(e.key==='ArrowLeft')page(current-1);
- }else if(stage.dataset.mode==='tree'&&menu.hidden&&player.hidden){
-  if(e.key==='ArrowRight')turnMonth(1);
-  if(e.key==='ArrowLeft')turnMonth(-1);
+  return;
  }
+ if(e.target.tagName==='INPUT'||!menu.hidden||!player.hidden)return;
+ const horizontal=['ArrowRight','ArrowLeft'].includes(e.key);
+ if(!horizontal&&!['PageDown','PageUp','ArrowDown','ArrowUp'].includes(e.key))return;
+ if(stage.dataset.mode==='wish'&&document.querySelector('.wishPanel').hidden&&$('end').hidden)return;
+ const step=['ArrowRight','ArrowDown','PageDown'].includes(e.key)?1:-1;
+ const pane=panes[stage.dataset.mode];
+ e.preventDefault();
+ if(!horizontal&&!atEdge(pane,step)){
+  const height=e.key.startsWith('Page')?Math.max(50,pane.clientHeight-38):58;
+  pane.scrollBy({top:height*step,behavior:'instant'});
+ }else if(!e.repeat)stepCard(step);
 });
 
 // The clock labels are places in the story. They do not depend on a viewer's timezone.
@@ -748,7 +887,7 @@ $('motion').onclick=()=>toggleMotion(!still);
 function finishShow(){
   finishAfter=0;$('sparkHint').hidden=true;
   if(stage.dataset.mode!=='wish')return;
-  $('end').hidden=false;
+  $('end').hidden=false;$('wish').scrollTop=0;
   $('end').querySelector('h2').focus({preventScroll:true});
   if(still)paint(0);
 }

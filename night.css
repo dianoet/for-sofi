@@ -615,3 +615,119 @@ figcaption{font:clamp(1.16rem,min(1.98vw,3.55dvh),2rem)/1.06 Hand,cursive;paddin
 @media(max-width:365px){
  #stage[data-mode=tree] .brand{font-size:clamp(.95rem,4.9vw,1.12rem)}
 }
+
+/* Keep chapter actions outside the scrolling text, including with large phone fonts. */
+html,body{overscroll-behavior:none}
+.scene,#wish{touch-action:pan-y pinch-zoom}
+#chapterBack{padding:0 1.1em 0 .72em;gap:.38em;min-height:44px;color:#ffefd2;font-weight:500}
+#chapterBack svg,#invitation .primary svg,#end .primary svg,.post .glass svg,#save svg,.noteTurn svg{
+ width:1.19em;height:1.19em;stroke-width:1.9
+}
+#chapterBack svg,.post .glass svg,#save svg{color:var(--gold)}
+#stage[data-mode=tree] .brand span{white-space:nowrap}
+#wishes,#invitation{display:flex;flex-direction:column;overflow:visible}
+.reading{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffcd8461 transparent;padding:.2rem .22rem;margin:-.2rem -.22rem}
+.reading h2:focus,#letters h2:focus,#salute:focus{outline:none}
+#wishes .flow,#invitation .flow{flex:none;align-items:center;position:relative}
+#invitation .flow .primary,#end .primary{padding-inline:1.38em .97em;gap:.6em;min-height:44px}
+#wishes .flow .primary,#invitation .flow .primary,#end .flow .primary{animation:none}
+#scrollCue{display:inline-flex;align-items:center;color:#fae5bd;gap:.32em;font-size:.9rem;line-height:1.2;margin-left:.8em}
+#scrollCue svg{width:1.36em;height:1.36em;color:var(--gold);transform:rotate(180deg)}
+#scrollCue span:first-of-type{display:none}
+#save{gap:.5em;white-space:nowrap;color:#fff1da}
+#save svg{stroke-width:1.6}
+#save:disabled{opacity:.7}
+#invitation .flow{gap:.82rem}
+#end .flow{margin-bottom:.4rem}
+#sparkHint{pointer-events:none;bottom:calc(var(--foot) + .3rem);white-space:nowrap}
+#letter .actions{justify-content:center;gap:.82rem}
+.noteTurn{flex:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid #12375a66;border-radius:50%;background:#fff6df77;color:#13365b}
+.noteTurn:disabled{opacity:.32;cursor:default}
+.noteTurn svg{width:1.44rem;height:1.44rem}
+#letter .actions button:focus-visible{outline-color:#825125}
+#letter #next{min-height:44px}
+.bookActions #forward.more::after{display:inline;content:'↓'}
+@media(hover:hover){
+ #chapterBack:hover{border-color:var(--gold)}
+ .noteTurn:enabled:hover{background:#15355b;color:var(--cream)}
+}
+@media(pointer:coarse),(max-aspect-ratio:11/10){
+ #scrollCue span:first-of-type{display:inline}
+ #scrollCue span:last-child{display:none}
+ #scrollCue svg{transform:none;animation:liftHint 2.25s ease-in-out 3}
+}
+@keyframes liftHint{0%,65%,100%{transform:translateY(2px)}32%{transform:translateY(-4px)}}
+@media(max-aspect-ratio:11/10){
+ #chapterBack{font-size:clamp(.85rem,3.8vw,1rem)}
+ #wishes,#invitation{padding-bottom:max(calc(env(safe-area-inset-bottom) + .85rem),2dvh)}
+ #monthRead,#windowRead{flex:0 1 auto}
+ #scrollCue{margin-left:auto;font-size:clamp(.76rem,3.38vw,.9rem)}
+ #invitation .flow{justify-content:space-between;gap:.44rem}
+ #invitation .flow .primary{font-size:clamp(.86rem,3.85vw,1rem);gap:.3em;padding-inline:1.02em .7em}
+ #save{font-size:clamp(.8rem,3.62vw,.94rem)}
+ .monthHead{margin-block:.42rem .22rem}
+ #wishes .flow,#invitation .flow{margin-top:clamp(.65rem,2.25dvh,1.4rem)}
+ #earlier{min-height:44px}
+ #treeNote{margin-block:-.52rem}
+ #fir .bauble{min-width:41px}
+ #wishes #further{min-height:46px}
+ #invitation .tokens button{min-height:44px}
+ #end .flow{gap:.62rem}
+ #end .flow .primary{padding-inline:1em .8em;gap:.34em}
+}
+@media(max-aspect-ratio:11/10) and (max-height:735px){
+ #wishes .flow,#invitation .flow{margin-top:.68rem}
+ #wishes,#invitation{padding-bottom:calc(.62rem + env(safe-area-inset-bottom))}
+ #invitation .tokens{margin-top:.55rem}
+ .monthHead{margin-block:.38rem .07rem}
+ #cozy{height:39dvh}
+}
+@media(max-aspect-ratio:11/10) and (max-height:630px){
+ #fir{height:44dvh}
+ #cozy{height:36dvh}
+ #invitation .flow,#wishes .flow{margin-top:.46rem}
+ #fir .bauble{min-width:38px}
+ #topstar{width:max(50px,11%)}
+}
+@media(max-width:365px){
+ #chapterBack{padding-inline:.62em .92em}
+ #letter .actions{gap:.53rem}
+ #letter .actions #next{padding-inline:1.15em}
+ #invitation .flow .primary{padding-inline:.86em .6em}
+ #save{gap:.35em}
+ #wishes #further{min-width:8em}
+ #scrollCue{font-size:.75rem;gap:.15em}
+}
+@media(min-aspect-ratio:11/10) and (max-width:1000px){
+ #scrollCue{font-size:.78rem;margin-left:auto}
+ #invitation .flow{gap:.5rem}
+ #invitation .flow .primary{font-size:.9rem;gap:.26em;padding-inline:1em .6em}
+ #save{font-size:.84rem}
+}
+
+/* Only the text of long letters should scroll on a short phone. */
+#letter{overflow:hidden;touch-action:pan-y pinch-zoom}
+#letter .paper{
+ display:flex;flex-direction:column;max-height:calc(100vh - 2.5rem);
+ max-height:calc(100dvh - 2.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+}
+#letter #page{min-height:0;display:flex;flex-direction:column}
+#letter .letterhead{flex:none;align-self:flex-start}
+#letter .sign{width:fit-content;margin-left:auto;transform-origin:left bottom}
+#letterText{
+ min-height:0;overflow:auto;overscroll-behavior:contain;color-scheme:light;scrollbar-width:thin;
+ scrollbar-color:#b9966680 transparent;margin:0 -.42rem;padding:0 .42rem .42rem;outline:none;overflow-x:hidden
+}
+#letterText.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 1.8rem),transparent);mask-image:linear-gradient(#000 calc(100% - 1.8rem),transparent)}
+#letter .actions{flex:none;margin-top:clamp(.68rem,2.65dvh,1.6rem)}
+@media(max-height:640px){
+ #letter .paper{padding-block:1.85rem}
+ #letter h2{margin-block:.38em}
+ #letter .sign{margin-top:.75rem}
+ #letter .close{top:.75rem;right:.75rem}
+}
+@media(max-height:450px){
+ #letter .paper{padding-block:1.5rem}
+ #letter h2{font-size:1.85rem}
+ #letter .close{top:.6rem}
+}

@@ -10,8 +10,8 @@
 <meta name="description" content="С Новым годом, Софи! С любовью, Максим ❤️">
 <link rel="icon" href="star.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/cormorant-garamond.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="night.css?v=1562bc0f3">
-<script src="night.js?v=5b53272f2" defer></script>
+<link rel="stylesheet" href="night.css?v=288abd67d">
+<script src="night.js?v=1fbeaf8bf" defer></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -35,6 +35,7 @@
   <canvas id="sky" aria-hidden="true"></canvas>
   <header>
    <button class="brand" data-go="home" aria-label="Две полуночи. В начало"><svg class="moon" aria-hidden="true"><use href="#moon"/></svg><span>Две полуночи</span></button>
+   <button id="chapterBack" class="glass" type="button" hidden><svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg><span id="backLabel"></span></button>
    <div class="tools">
     <button type="button" class="glass audio" id="sound" aria-label="Музыка и громкость" aria-pressed="false" aria-expanded="false" aria-controls="player" title="Музыка и громкость">
      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 9v6" class="wave"/><path d="M3 3l18 18" class="mute"/></svg>
@@ -120,17 +121,20 @@
   <section id="tree" class="scene" aria-label="Ёлка с пожеланиями" hidden>
    <div id="fir"><div class="branches" id="branches"><button id="topstar" aria-label="Звезда на верхушке"></button></div></div>
    <div class="side" id="wishes">
-    <div class="monthHead">
-     <div class="eyebrow" id="score"></div>
-     <button id="treeNote" type="button" aria-haspopup="dialog" hidden><svg class="line" aria-hidden="true"><use href="#mail"/></svg>Записка</button>
-    </div>
-    <div id="monthText" aria-live="polite" aria-atomic="true">
-     <h2 id="monthTitle" tabindex="-1" aria-describedby="score"></h2><p id="blessing"></p>
+    <div class="reading" id="monthRead">
+     <div class="monthHead">
+      <div class="eyebrow" id="score"></div>
+      <button id="treeNote" type="button" aria-haspopup="dialog" hidden><svg class="line" aria-hidden="true"><use href="#mail"/></svg>Записка</button>
+     </div>
+     <div id="monthText" aria-live="polite" aria-atomic="true">
+      <h2 id="monthTitle" tabindex="-1" aria-describedby="score"></h2><p id="blessing"></p>
+     </div>
     </div>
     <div class="flow">
       <button type="button" id="earlier" aria-label="Предыдущий месяц"><svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button>
       <button type="button" class="primary" id="further"><span id="nextMonth">Январь</span><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
-      <button type="button" class="textButton arrow" data-go="date">К окну</button>
+      <button type="button" id="skipMonths" class="textButton arrow" data-go="date">К окну</button>
+      <span id="scrollCue" hidden aria-hidden="true"><svg class="line" viewBox="0 0 24 24"><path d="m6 12 6-6 6 6m-12 6 6-6 6 6"/></svg><span>Смахни вверх</span><span>Листай вниз</span></span>
     </div>
    </div>
   </section>
@@ -143,13 +147,18 @@
     </div>
    </div>
    <div class="side" id="invitation">
-    <div class="eyebrow">Кокшетау &nbsp; → &nbsp; Москва</div>
-    <div id="greeting" aria-live="polite">
-     <h2 id="giftTitle" tabindex="-1">Софи, смотри)</h2>
-     <p id="giftText">Видишь, что я тебе тут оставил? На чашку, телефон и мишку можно нажать. Я бы начал с мишки :3</p>
+    <div class="reading" id="windowRead">
+     <div class="eyebrow">Кокшетау &nbsp; → &nbsp; Москва</div>
+     <div id="greeting" aria-live="polite">
+      <h2 id="giftTitle" tabindex="-1">Софи, смотри)</h2>
+      <p id="giftText">Видишь, что я тебе тут оставил? На чашку, телефон и мишку можно нажать. Я бы начал с мишки :3</p>
+     </div>
+     <div class="tokens"><button data-gift="0">Чай</button><button data-gift="1">Телефон</button><button data-gift="2">Мишка</button></div>
     </div>
-    <div class="tokens"><button data-gift="0">Чай</button><button data-gift="1">Телефон</button><button data-gift="2">Мишка</button></div>
-    <div class="flow"><button class="primary" data-go="wish">К звёздам</button><button class="textButton" id="save">Сохранить открытку</button></div>
+    <div class="flow">
+      <button class="primary" data-go="wish">Загадать желание<svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button>
+      <button class="textButton" id="save" aria-label="Сохранить открытку" title="Сохранить открытку"><svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span id="saveLabel">Сохранить</span></button>
+    </div>
 
    </div>
   </section>
@@ -166,7 +175,7 @@
      <h2 tabindex="-1">Ты случилась ^^</h2>
      <p>С Новым годом, солнышко ~</p>
      <div class="signature">Максим ❤️</div>
-     <div class="flow"><button class="primary" data-go="letters">Письма на потом</button><button class="glass restart" type="button" id="again"><svg aria-hidden="true"><use href="#flare"/></svg>Ещё салют</button></div>
+     <div class="flow"><button class="primary" data-go="letters">Письма на потом<svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button><button class="glass restart" type="button" id="again"><svg aria-hidden="true"><use href="#flare"/></svg>Ещё салют</button></div>
     </div>
     <div id="sparkHint" hidden>Нажми в любом месте на небе</div>
   </section>
@@ -176,7 +185,7 @@
     <h2 tabindex="-1">Открой, когда…</h2>
     <p>Я бы на твоём месте уже все открыл))</p>
     <div id="envelopes"></div>
-    <button class="glass" data-go="home">К снежному шару</button>
+    <button class="glass" data-go="home">В начало<svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.4 6M4 4v7h7"/></svg></button>
    </div>
   </section>
   <footer id="routebar">
@@ -197,11 +206,15 @@
   <button id="close" class="close" type="button" aria-label="Закрыть"><svg class="line" aria-hidden="true"><use href="#x"/></svg></button>
   <div id="page" tabindex="-1">
    <div class="letterhead"><svg aria-hidden="true"><use href="#flare"/></svg><span id="place"></span></div>
-   <h2 id="page-title"></h2>
-   <div id="message"></div>
-   <div class="sign" id="sign"></div>
+   <div id="letterText" role="region" tabindex="0" aria-labelledby="page-title">
+    <h2 id="page-title"></h2>
+    <div id="message"></div>
+    <div class="sign" id="sign"></div>
+   </div>
    <div class="actions">
+       <button type="button" class="noteTurn" id="previousLetter" aria-label="Предыдущее письмо" hidden><svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button>
        <button class="ink" type="button" id="next"></button>
+       <button type="button" class="noteTurn" id="nextLetter" aria-label="Следующее письмо" hidden><svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button>
    </div>
   </div>
  </div>
