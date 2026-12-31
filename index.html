@@ -7,11 +7,11 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <title>Две полуночи · С Новым годом, Софи!</title>
-<meta name="description" content="Шесть страниц о нас, новогодняя ёлка и одна звезда над Москвой. С любовью, Юлиан.">
+<meta name="description" content="С Новым годом, Софи! С любовью из Кокшетау ~">
 <link rel="icon" href="star.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/cormorant-garamond.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="night.css">
-<script src="night.js" defer></script>
+<script src="night.js?v=e376f3eda" defer></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -34,7 +34,7 @@
   <div class="shade"></div>
   <canvas id="sky" aria-hidden="true"></canvas>
   <header>
-   <button class="brand" data-go="home" aria-label="Две полуночи — в начало"><svg class="moon" aria-hidden="true"><use href="#moon"/></svg><span>Две полуночи</span></button>
+   <button class="brand" data-go="home" aria-label="Две полуночи. В начало"><svg class="moon" aria-hidden="true"><use href="#moon"/></svg><span>Две полуночи</span></button>
    <div class="tools">
     <button type="button" class="glass audio" id="sound" aria-label="Включить музыку" aria-pressed="false" aria-expanded="false" aria-controls="player" title="Включить музыку">
      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 9v6" class="wave"/><path d="M3 3l18 18" class="mute"/></svg>
@@ -54,9 +54,9 @@
    <nav id="chapters" class="popover" aria-label="Главы" hidden>
     <div class="panelTitle">Две полуночи<button class="dismiss" aria-label="Закрыть главы"><svg class="line" aria-hidden="true"><use href="#x"/></svg></button></div>
     <button data-go="home"><i>01</i> Снежный шар</button>
-    <button data-go="book"><i>02</i> Письмо для тебя</button>
-    <button data-go="tree"><i>03</i> Двенадцать пожеланий</button>
-    <button data-go="date"><i>04</i> Вечер для тебя</button>
+    <button data-go="book"><i>02</i> Моё письмо</button>
+    <button data-go="tree"><i>03</i> Ёлка</button>
+    <button data-go="date"><i>04</i> На подоконнике</button>
     <button data-go="wish"><i>05</i> Загадать желание</button>
     <button data-go="letters"><i>06</i> Открой, когда…</button>
     <div class="preferences">
@@ -97,7 +97,7 @@
    <button type="button" class="spark" data-key="scarf" aria-label="Записка на шарфе"><svg aria-hidden="true"><use href="#flare"/></svg></button>
    <button type="button" class="spark" data-key="moon" aria-label="Записка в снежном шаре"><svg aria-hidden="true"><use href="#flare"/></svg></button>
   </div>
-  <section id="book" class="scene" aria-label="Письмо для тебя" hidden>
+  <section id="book" class="scene" aria-label="Моё письмо" hidden>
    <div id="binding">
     <div class="spread" id="spread">
       <div class="pageLeft">
@@ -124,11 +124,11 @@
     <div id="monthText" aria-live="polite"><h2 id="monthTitle" tabindex="-1"></h2><p id="blessing"></p></div>
     <div class="flow">
       <button class="primary" id="further">Открыть январь</button>
-      <button class="textButton arrow" data-go="date">Вечер для тебя</button>
+      <button class="textButton arrow" data-go="date">На подоконнике</button>
     </div>
    </div>
   </section>
-  <section class="scene" id="date" aria-label="Вечер для тебя" hidden>
+  <section class="scene" id="date" aria-label="На подоконнике" hidden>
    <div id="cozy">
     <div class="stillLife">
      <button data-gift="0" aria-label="Чашка чая"><svg aria-hidden="true"><use href="#flare"/></svg></button>
@@ -139,8 +139,8 @@
    <div class="side" id="invitation">
     <div class="eyebrow">Кокшетау &nbsp; → &nbsp; Москва</div>
     <div id="greeting" aria-live="polite">
-     <h2 id="giftTitle" tabindex="-1">Тебе из Кокшетау</h2>
-     <p id="giftText">Будь я в Москве, я бы сейчас тихонько поставил рядом с тобой чай и укутал тебя в одеяло. А пока я здесь, оставил тебе три маленьких подарка на подоконнике. Коснись любого, милая ~</p>
+     <h2 id="giftTitle" tabindex="-1">Софи, смотри)</h2>
+     <p id="giftText">Видишь, что я тебе тут оставил? На чашку, телефон и мишку можно нажать. Я бы начал с мишки :3</p>
     </div>
     <div class="tokens"><button data-gift="0">Чай</button><button data-gift="1">Телефон</button><button data-gift="2">Мишка</button></div>
     <div class="flow"><button class="primary" data-go="wish">К звёздам</button><button class="textButton" id="save">Сохранить открытку</button></div>
@@ -150,26 +150,25 @@
   <section id="wish" aria-label="Твоё желание" hidden>
     <div class="wishPanel">
      <div class="eyebrow">Москва  ·  00:00</div>
-     <h2 tabindex="-1">А теперь ты, Софи</h2>
-     <p>Загадай самое заветное желание и коснись звезды.</p>
-     <p class="soft">Мне можешь не говорить. Подожду, пока сбудется ~</p>
+     <h2 tabindex="-1">Твоя очередь, Софи</h2>
+     <p>Я тебе оба своих желания уже выболтал. А ты своё можешь оставить в секрете)</p>
+     <p class="soft">Как загадаешь, нажми на звёздочку ~</p>
          <button class="starBtn" id="launch" type="button" aria-label="Зажечь звезду и запустить салют"><svg class="line" aria-hidden="true"><use href="#dream"/></svg></button>
     </div>
     <div id="end" hidden>
-     <p class="question">А знаешь, что хорошего случилось<br>со мной в 2026-м?</p>
+     <p class="question">А знаешь, что хорошего случилось<br>со мной в 2026 году?</p>
      <h2 tabindex="-1">Ты случилась ^^</h2>
-     <p>Помнишь, в октябре я спросил, что хорошего у тебя случилось? Ты тогда ответила «Ты случился ^^». Софи, я до сих пор улыбаюсь, когда вспоминаю эти два слова.</p>
-     <p>С Новым годом, моя Софи. Я тебя очень люблю.<br>Крепко-крепко обнимаю ~</p>
-     <div class="signature">Твой Юлиан ♡</div>
+     <p>С Новым годом, солнышко ❤️</p>
+     <div class="signature">*крепко-крепко обнял*</div>
      <div class="flow"><button class="primary" data-go="letters">Письма на потом</button><button class="glass restart" type="button" id="again"><svg aria-hidden="true"><use href="#flare"/></svg>Ещё салют</button></div>
     </div>
-    <div id="sparkHint" hidden>Коснись неба, чтобы добавить огней</div>
+    <div id="sparkHint" hidden>Нажми в любом месте на небе</div>
   </section>
   <section id="letters" class="scene" aria-label="Письма на потом" hidden>
    <div class="post">
     <div class="eyebrow">Письма на потом</div>
     <h2 tabindex="-1">Открой, когда…</h2>
-    <p>Милая, эти письма можно оставить на потом. Если сегодня уже слипаются глаза, спи спокойно. Когда захочешь вернуться, я буду здесь ~</p>
+    <p>Я вообще рассчитывал, что ты оставишь их на потом. Хотя, будь я на твоём месте, я бы уже все открыл)</p>
     <div id="envelopes"></div>
     <button class="glass" data-go="home">К снежному шару</button>
    </div>
@@ -210,9 +209,6 @@
 </dialog>
 <div id="notice" role="status" aria-live="polite"></div>
    <audio id="track" src="assets/river.mp3" preload="none"></audio>
-<noscript>Софи, с Новым годом! Хотел бы сейчас поправить тебе одеяло и пожелать сладких снов на ушко. Люблю тебя. Твой Юлиан.</noscript>
+<noscript>С Новым годом, Софи! Выздоравливай поскорее, милая. Я тебя очень люблю ~</noscript>
 </body>
 </html>
-
-
-
