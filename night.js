@@ -35,11 +35,11 @@ const spreads = [
   'Мне вот интересно, кто из нас чаще засыпал первым, когда мы с тобой созванивались. Я бы сказал, что ты, но если первым засыпал я, то откуда мне знать?..',
   'Ты как-то написала, что порою достаточно тишины и знания, что я рядом.',
   'У меня так же, милая. Я уже и сам сквозь сон слышу, как ты там чем-то шуршишь. Думаю, надо бы пожелать тебе добрых снов и отключиться. И лежу дальше, слушаю...'],
- ['Когда я приеду','Можно ещё в одно место?','Только давай пешком, если недалеко ~',
-  'Ты говорила, что ищешь в Москве места, куда бы меня сводить. Я тут тоже кое-что придумал)',
-  'Покажешь мне дорогу от твоего колледжа до дома?',
-  'Сколько раз я тебе уже писал «Милая, ты добралась?»... А мне так хочется хоть раз самому встретить тебя после пар и проводить.',
-  'Хотя есть подозрение, что у подъезда я начну уговаривать тебя пройтись ещё немножко.'],
+ ['Когда я приеду','Можно я тебя провожу?','Короткую дорогу можешь мне не показывать)',
+  'Ты рассказывала, что подбираешь в Москве места, куда бы меня сводить. А я уже представляю, как мы с тобой после прогулки идём домой.',
+  'Сколько раз я тебе уже писал «Милая, ты добралась?»... Софи, ты бы знала, как мне хочется хоть раз самому проводить тебя до подъезда, обнять и поцеловать на ночь.',
+  'Хотя я себя знаю. Обниму тебя, постою так немножко и спрошу...',
+  '«А давай ещё кружок вокруг дома?»))'],
  ['Москва  ·  00:00','С Новым годом, Софи!','Можно я тебя за руку возьму?',
   'Теперь уже по твоему времени ~',
   'В Москве полночь, у меня два часа ночи. Я в свою полночь загадал, чтобы ты поскорее поправилась. А в твою, с твоего позволения, загадаю ещё кое-что для нас с тобой.',
@@ -196,11 +196,11 @@ for(const el of all('.dismiss')) el.onclick=()=>{focus(menu.hidden?$('sound'):$(
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('header'))shut()},{passive:true});
 document.addEventListener('focusin',e=>{if(!e.target.closest('header'))shut()});
 const audio=$('track'),sound=$('sound'),tracks=['river','jazz'],songButtons=all('.song');
-let playing=0,wantsMusic=false,firstPlay=true,seekHold=false;
+let playing=0,wantsMusic=true,seekHold=false,playRequest=0;
+const startEvents=['pointerup','touchend','click','keydown'];
 function musicState(){
- const on=wantsMusic&&!audio.paused;
+ const on=wantsMusic&&!audio.paused&&!audio.ended;
  sound.setAttribute('aria-pressed',String(on));
- pressedLabel(sound,wantsMusic?'Музыка и громкость':'Включить музыку');
  songButtons.forEach((b,i)=>{
    const active=on&&playing===i;
    b.classList.toggle('chosen',playing===i);
@@ -208,15 +208,38 @@ function musicState(){
    label(b,(active?'Пауза, ':'Включить, ')+b.querySelector('span').firstChild.textContent);
  });
 }
-function playMusic(){
- wantsMusic=true;
- audio.play().catch(err=>{
-  if(err.name==='AbortError'||document.hidden||!wantsMusic)return;
-  wantsMusic=false;musicState();notice('Музыка не загрузилась. Нажми на трек ещё раз.');
- });
+function waitForInput(wait){
+ for(const type of startEvents){
+  if(wait)document.addEventListener(type,startOnInput,{capture:true,passive:true});
+  else document.removeEventListener(type,startOnInput,true);
+ }
+}
+function startOnInput(e){
+ if(!e.isTrusted||!wantsMusic||document.hidden||!audio.paused||e.target.closest?.('.song'))return;
+ if(e.type==='keydown'&&(e.repeat||e.ctrlKey||e.metaKey||e.altKey||['Escape','Shift','Control','Meta','Alt'].includes(e.key)))return;
+ playMusic();
+}
+async function playMusic(){
+ if(document.hidden||!wantsMusic)return;
+ const request=++playRequest;
+ try{
+  await audio.play();
+  if(request===playRequest)waitForInput(false);
+ }catch(err){
+  if(request!==playRequest||document.hidden||!wantsMusic)return;
+  if(err.name==='NotAllowedError'){
+   // A regular tap on the card can start audio in browsers that require input.
+   waitForInput(true);
+  }else if(err.name!=='AbortError'){
+   wantsMusic=false;
+   waitForInput(false);
+   notice('Музыка не загрузилась. Нажми на трек ещё раз.');
+  }
+ }
  musicState();
 }
 function choose(idx){
+ wantsMusic=true;
  if(idx!==playing){
   playing=idx;audio.src='assets/'+tracks[idx]+'.mp3';
   $('seek').value=0;$('total').textContent=idx?'1:06':'1:12';
@@ -224,8 +247,9 @@ function choose(idx){
  playMusic();
 }
 songButtons.forEach((b,i)=>b.onclick=()=>{
- if(playing===i&&!audio.paused){wantsMusic=false;audio.pause();musicState()}
- else choose(i);
+ if(playing===i&&!audio.paused){
+  wantsMusic=false;playRequest++;waitForInput(false);audio.pause();musicState();
+ }else choose(i);
 });
 audio.volume=.58;
 $('volume').oninput=e=>audio.volume=Number(e.target.value)/100;
@@ -244,11 +268,9 @@ audio.addEventListener('timeupdate',updateTime);
 audio.addEventListener('loadedmetadata',updateTime);
 audio.addEventListener('playing',musicState);audio.addEventListener('pause',musicState);
 audio.addEventListener('ended',()=>{if(wantsMusic)choose(1-playing)});
-sound.onclick=()=>{
- togglePanel(player,sound);
- if(firstPlay){firstPlay=false;playMusic()}
-};
+sound.onclick=()=>togglePanel(player,sound);
 musicState();
+playMusic();
 
 const gallery=$('gallery');
 $('closePhoto').onclick=()=>gallery.close();
