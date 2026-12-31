@@ -45,7 +45,7 @@ const spreads = [
   'В Москве полночь, у меня два часа ночи. Я в свою полночь загадал, чтобы ты поскорее поправилась. А в твою, с твоего позволения, загадаю ещё кое-что для нас с тобой.',
   'Хочу как-нибудь поставить фильм на паузу, потому что ты уснула. Взять по привычке телефон, чтобы написать тебе «Сладких снов», и только тут сообразить, что ты же у меня на плече спишь.',
   'Можно просто поцеловать тебя в лоб и тихонько сказать это на ушко.',
-  'Очень хочу к тебе, милая. Я тебя люблю ❤️']
+  'Очень хочу к тебе, милая. Я тебя люблю ~']
 ];
 
 const months = [
@@ -88,7 +88,7 @@ const keepsakes = [
  ['у тебя получилось','Ну-ка, ну-ка :3',
   'А ведь когда я это пишу, я ещё понятия не имею, что именно у тебя получилось. Теперь мне самому до ужаса интересно, по какому поводу ты открыла этот конверт))',
   'Я бы сейчас с удовольствием послушал, как у тебя всё вышло, со всеми подробностями. Особенно если ещё вчера ты сомневалась, что справишься.',
-  'В любом случае, Софи, я очень за тебя рад. Умничка ты моя ❤️'],
+  'В любом случае, Софи, я очень за тебя рад. Умничка ты моя :3'],
  ['не спится','Хмъ... Не спим?',
   'Ты ведь хотела посмотреть на меня в естественной среде обитания?)',
   'Представь, сижу я за компом, играю в osu! Уже который раз дохожу до одного и того же места и промахиваюсь. Поворачиваюсь, а ты всё это время за мной наблюдаешь.',
@@ -110,9 +110,7 @@ const bonus={place:'На верхушке',heading:'Чуть не забыл...'
  'Когда полечу к тебе, приеду в аэропорт заранее. Можешь начинать напоминать мне об этом за сутки))'
  ],next:'К ёлке'};
 
-
-
-
+const signature='Максим ❤️';
 const all=selector=>Array.from(document.querySelectorAll(selector));
 const btn=(name,fn)=>{const el=document.createElement('button');el.type='button';el.textContent=name;el.onclick=fn;return el};
 const pad=n=>String(n).padStart(2,'0');
@@ -295,7 +293,7 @@ function page(n){
  $('postmark').textContent=mark;
  $('salute').textContent=title;
  paras($('prose'),paragraphs);
- $('signed').textContent=n===5?'*нежно поцеловал в щёку*':'';
+ $('signed').textContent=n===5?signature:'';
  $('pageNo').textContent=pad(n+1)+' / '+pad(spreads.length);
  $('prev').textContent=n?'Назад':'В начало';
  $('forward').textContent=n===5?'К ёлке':'Дальше';
@@ -386,7 +384,15 @@ $('save').onclick=async()=>{
   g.font='32px Manrope';g.fillText('✦      2 0 2 7      ✦',c.width/2,224);
   g.fillStyle='#fff3d9';g.font='94px Cormorant';g.fillText('С Новым годом,',c.width/2,355,c.width*.90);
   g.fillStyle='#ffda9c';g.font='152px Hand';g.fillText('Софи ♡',c.width/2,510);
-  g.fillStyle='#fff3d9';g.font='50px Hand';g.fillText(line,c.width/2,625,c.width*.87);
+  g.fillStyle='#fff3d9';g.font='50px Hand';g.fillText(line,c.width/2,602,c.width*.87);
+  g.save();
+  g.font='60px Hand';
+  const name=signature.split(' ')[0],ink=g.measureText(name).width;
+  g.fillStyle='#ffdf9f';g.fillText(name,c.width/2-27,690);
+  g.translate(c.width/2+ink/2+9,671);
+  g.beginPath();g.moveTo(0,20);g.bezierCurveTo(-6,14,-24,4,-21,-9);
+  g.bezierCurveTo(-19,-21,-5,-21,0,-12);g.bezierCurveTo(6,-21,19,-21,21,-9);
+  g.bezierCurveTo(24,4,6,14,0,20);g.fillStyle='#ff5053';g.fill();g.restore();
 
   g.font='26px Manrope';g.fillStyle='#ffdeaa';g.fillText('КОКШЕТАУ     ·     МОСКВА',c.width/2,1775);
   if(stage.dataset.mode!=='date')return;
@@ -403,7 +409,7 @@ const opened=recalled('post',keepsakes.map((m,i)=>i));
 keepsakes.forEach(([when,heading,...lines],index)=>{
  const b=btn('',()=>{
   b.classList.add('unsealed');opened.add(index);remember('post',opened);
-  note({place:'Письмо '+(index+1)+' из 5',heading,lines,next:'К письмам'});
+  note({place:'Письмо '+(index+1)+' из 5',heading,lines,signature,next:'К письмам'});
  });
  if(opened.has(index))b.classList.add('unsealed');
  const envelope=document.createElement('span');envelope.className='env';envelope.setAttribute('aria-hidden','true');
@@ -448,13 +454,6 @@ window.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft')page(current-1);
  }
 });
-
-
-
-
-
-
-
 
 // The clock labels are places in the story. They do not depend on a viewer's timezone.
 const zones=[{id:'kokshetau',offset:5,midnight:Date.UTC(2026,11,31,19)}, {id:'moscow',offset:3,midnight:Date.UTC(2026,11,31,21)}];
